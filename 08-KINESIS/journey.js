@@ -24,46 +24,15 @@ export function mountJourney(){
  heading.innerHTML='<div class="stage-header"><div><span class="stage-kicker">THE DEVELOPMENT CYCLE</span><h2>Ideas into <em>action.</em></h2></div><div class="cycle-orbit" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="orbit-path" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs><circle cx="50" cy="50" r="25" fill="none" stroke="currentColor" opacity=".35"/><g class="orbit-words"><text><textPath href="#orbit-path">ASK • MAKE • TEST • LEARN • </textPath></text></g><path d="M42 50h16m-8-8v16" stroke="currentColor" stroke-width="2"/></svg></div></div><div class="stage-path" role="group" aria-label="Development stages">'+stages.map((s,i)=>'<button class="stage-stop" data-stage="'+i+'" aria-pressed="false"><small>0'+(i+1)+'</small><b>'+s[0]+'</b></button>'+(i<6?'<span class="stage-wire"><i></i></span>':'')).join('')+'</div>';
  $('.board-grid',board).innerHTML='<div class="stage-notes" id="stage-notes"></div>';
  $('.board-chrome',board).innerHTML='<div><i></i><i></i><i></i></div><span id="stage-name">01 / DISCOVER</span><span id="board-count">00 / 04</span>';
- $('.rev-bottom',board).innerHTML='<span>7 STAGES / 28 PRACTICAL NOTES</span><span id="stage-progress-label">01 / 07</span>';
+ $('.rev-bottom',board).innerHTML='<span>7 STAGES / IDEAS IN MOTION</span><span id="stage-progress-label">01 / 07</span>';
  board.classList.add('cycle-board');
- const deck=$('#stage-notes');let selected=-1,manual=null,pending=false;
- function showStage(index){
-   if(selected===index)return;selected=index;const s=stages[index];
-   deck.innerHTML=s[3].map((note,j)=>'<article class="cycle-note" style="--note-color:'+s[2]+';--angle:'+[-3,2,-2,3][j]+'deg"><span class="tape"></span><small>0'+(index+1)+' / 0'+(j+1)+'</small><strong>'+note+'</strong><span class="cycle-mark">'+['01','02','03','04'][j]+'</span></article>').join('');
-   $('#stage-name').textContent=s[1];$('#stage-progress-label').textContent='0'+(index+1)+' / 07';
-   $$('.stage-stop',board).forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));b.classList.toggle('completed',i<index)});
- }
- function render(){
-   pending=false;const simple=reduced()||innerWidth<=760;
-   const p=clamp((scrollY-board.offsetTop)/Math.max(1,board.offsetHeight-innerHeight));
-   const pos=simple?(manual??0):Math.min(6.99999,p*7),index=Math.floor(pos),f=pos-index;
-   showStage(index);
-   const count=$$('.cycle-note',deck).reduce((n,el,j)=>{
-      const v=simple?1:Math.min(smooth((f-j*.035)/.23),1-smooth((f-.76-(3-j)*.025)/.15));
-      el.style.setProperty('--note-v',v.toFixed(3));el.style.setProperty('--note-x',((j%2?1:-1)*(1-v)*Math.min(420,innerWidth*.45))+'px');el.style.setProperty('--note-y',((1-v)*(j<2?-65:65))+'px');
-      return n+(v>.95?1:0);
-   },0);
-   $('#board-count').textContent='0'+count+' / 04';
-   $$('.stage-wire',board).forEach((wire,j)=>{
-     const value=j<index?1:j===index?smooth((f-.66)/.33):0;
-     wire.style.setProperty('--charge',value.toFixed(3));wire.classList.toggle('transferring',!simple&&j===index&&f>.66);
-   });
-   board.dataset.stage=String(index);board.dataset.cycleProgress=p.toFixed(3);
-   $$('.journey-transition').forEach(el=>{const r=el.getBoundingClientRect();const v=simple?1:clamp((innerHeight-r.top)/(innerHeight+r.height));el.style.setProperty('--journey-v',smooth(v).toFixed(3))});
-   $$('.journey-chapter').forEach(el=>{const r=el.getBoundingClientRect();const v=simple?1:smooth(clamp((innerHeight-r.top)/(innerHeight*.65)));el.style.setProperty('--chapter-v',v.toFixed(3))});
+ let pending=false;
+ function render(){pending=false;const simple=reduced()||innerWidth<=760;
    const chars=$$('.about-word i',about);const ar=$('#about-motion');const a=clamp((scrollY-ar.offsetTop)/Math.max(1,ar.offsetHeight-innerHeight));
    chars.forEach((el,i)=>{const v=simple?1:smooth((a*1.55-i/chars.length*.82)/.40);el.style.setProperty('--intensity',v.toFixed(3))});
    $$('.about-phrase',about).forEach(el=>{const arr=$$('i',el);const v=arr.reduce((sum,e)=>sum+Number(e.style.getPropertyValue('--intensity')||0),0)/Math.max(1,arr.length);el.style.setProperty('--phrase-v',v.toFixed(3))});
  }
  function schedule(){if(!pending){pending=true;requestAnimationFrame(render)}}
- $$('.stage-stop',board).forEach(b=>b.addEventListener('click',()=>{
-    const i=Number(b.dataset.stage);if(reduced()||innerWidth<=760){manual=i;render()}else scrollTo({top:board.offsetTop+(board.offsetHeight-innerHeight)*(i+.43)/7,behavior:'smooth'});
- }));
- const bridges=[['education','FOUNDATIONS','CAPABILITIES','01 → 02'],['skills','CAPABILITIES','SYSTEMS','02 → 02B'],['anatomy','SYSTEMS','EXECUTION','02B → 02C']];
- for(const [id,from,to,num] of bridges){
-    const el=document.getElementById(id);el.classList.add('journey-chapter');
-    el.insertAdjacentHTML('afterend','<div class="journey-transition" aria-hidden="true"><div class="bridge-label"><span>'+num+'</span><span>CONNECT THE CHAPTERS</span></div><div class="bridge-flow"><strong>'+from+'</strong><div class="bridge-wire"><i></i><b></b></div><strong>'+to+'</strong></div></div>');
- }
  const stopTicker=new IntersectionObserver(entries=>entries.forEach(e=>{board.classList.toggle('cycle-visible',e.isIntersecting)}));stopTicker.observe(board);
  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);render();
  // Preserve the project reel and add a visible step-by-step playback index.

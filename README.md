@@ -44,3 +44,15 @@ Adds a skippable 4.5-second title sequence, interactive software anatomy, a samp
 - Private application source links are omitted from the public portfolio; public project links are retained.
 
 Desktop and reduced-motion mobile checks were performed on the local prototype. The demonstrations use illustrative sample data, not recordings of production applications.
+
+## Continuous Experience (v0.4.0)
+
+- Rebuilt spine-anchored 3D book and reversible perspective chapter transitions.
+- Browser-based K-nearest neighbors classifier with synthetic training and held-out test data.
+- Animated software anatomy and request-trace completion indicators.
+- Seven-stage development studio with 24 initial ideas and five final improvement notes.
+- Public GitHub developer observatory replaces the repeated solar case study.
+- Revised professional experience and email/GitHub contact links.
+- Local automated Chrome checks passed for desktop and reduced-motion mobile, with no runtime errors. Sustained physical-device frame rates and full visual inspection remain outstanding.
+
+Project demonstrations and development-board content are illustrative. Private repository links remain omitted. The contact email is already listed on the public GitHub profile.
