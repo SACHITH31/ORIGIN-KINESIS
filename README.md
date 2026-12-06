@@ -28,8 +28,19 @@ Visit http://127.0.0.1:5192/ (loopback only).
 
 Private project demonstrations use sample content; they do not contain the original private applications, private data or credentials. Professional details pending verification are omitted. The avatar is an illustration, not the author's likeness. Third-party components retain their included licenses. No separate open-source license is assigned to the original code.
 
-Initial public prototype, not a production release. Physical-device motion performance and comprehensive accessibility testing remain outstanding.
+Interactive portfolio prototype, not a production release. Physical-device motion performance and comprehensive accessibility testing remain outstanding.
 
 ## Director's Cut (v0.2.0)
 
 Adds a skippable 4.5-second title sequence, interactive software anatomy, a sample solar-monitoring case study and a spring-physics motion atelier. Nine content sections; sample data only.
+
+## Connected Journey (v0.3.0)
+
+- Includes local revisions 03 and 04: twelve content sections, animated index, struggles chapter and contextual pointer effects.
+- Extended 5.8-second skippable opening and tall Bebas Neue scroll-reveal typography.
+- Enlarged, synchronized 3D book and three scroll-controlled chapter bridges.
+- Seven-stage development board with 28 notes, rotating circular text and light transfer.
+- Eight scripted project screenings with pause, replay and three selectable playback chapters.
+- Private application source links are omitted from the public portfolio; public project links are retained.
+
+Desktop and reduced-motion mobile checks were performed on the local prototype. The demonstrations use illustrative sample data, not recordings of production applications.

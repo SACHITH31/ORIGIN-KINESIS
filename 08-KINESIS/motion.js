@@ -32,7 +32,7 @@ export function mountMotion(host,mode,read){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.1,80);cam.position.set(0,0,11);cam.lookAt(0,0,0);
  scene.add(new T.HemisphereLight(0xfff3e0,0xa2a5b1,2.5));const sun=new T.DirectionalLight(0xffe9cf,2);sun.position.set(-3,6,5);scene.add(sun);
  const group=new T.Group();scene.add(group);const faces=[];
- let plane=null,back=null,book=null,leaf=null,carousel=null;
+ let plane=null,back=null,book=null,leaf=null,carousel=null,pageBack=null;
  const material=(t,side=T.FrontSide)=>new T.MeshBasicMaterial({map:t,side});const mesh=(geo,mat,parent=group)=>{const m=new T.Mesh(geo,mat);parent.add(m);return m};
  const paper=(w,h,tex,parent)=>mesh(new T.PlaneGeometry(w,h,36,24),material(tex,T.DoubleSide),parent);
  if(mode==='identity'){
@@ -40,7 +40,7 @@ export function mountMotion(host,mode,read){
  }else if(mode==='education'){
  book=new T.Group();group.add(book);const coverMat=new T.MeshStandardMaterial({color:0x2c3c69,roughness:.9});const spine=mesh(new T.BoxGeometry(.18,3.2,.34),coverMat,book);spine.position.z=-.18;for(const d of [-1,1]){const c=mesh(new T.BoxGeometry(2.38,3.26,.17),coverMat,book);c.position.set(d*1.2,0,-.17);const pages=mesh(new T.BoxGeometry(2.27,3.13,.16),new T.MeshStandardMaterial({color:0xd5d3c8}),book);pages.position.set(d*1.16,0,-.038)}
  const l=paper(2.26,3.06,bookPage(0),book);l.position.set(-1.15,0,.065);const rr=paper(2.26,3.06,bookPage(1),book);rr.position.set(1.15,0,.065);
- leaf=new T.Group();book.add(leaf);plane=paper(2.26,3.06,bookPage(0),leaf);plane.position.x=1.13;const reverse=mesh(new T.PlaneGeometry(2.26,3.06),material(bookPage(1)),leaf);reverse.rotation.y=Math.PI;reverse.position.set(1.13,0,-.016);
+ leaf=new T.Group();leaf.position.set(0,0,.09);book.add(leaf);plane=mesh(new T.PlaneGeometry(2.26,3.06,36,24),material(bookPage(0)),leaf);plane.position.x=1.13;pageBack=mesh(new T.PlaneGeometry(2.26,3.06,36,24),material(bookPage(1)),leaf);pageBack.rotation.y=Math.PI;pageBack.position.set(1.13,0,-.004);
  }else{
  carousel=new T.Group();group.add(carousel);for(let i=0;i<8;i++){const g=new T.Group();carousel.add(g);const coverMesh=mesh(new T.PlaneGeometry(4.8,3.2,18,12),material(cover(i),T.DoubleSide),g);faces.push({g,m:coverMesh,i})}
  }
@@ -49,11 +49,12 @@ export function mountMotion(host,mode,read){
  const ro=new ResizeObserver(resize);ro.observe(host);resize();const io=new IntersectionObserver(e=>{active=e[0].isIntersecting;dirty=true},{rootMargin:'100px'});io.observe(host);
  function bend(m,amount){const a=m.geometry.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),y=a.getY(i);a.setZ(i,Math.sin(x*1.55+amount*2)*amount*.33+Math.sin(y*.9)*amount*.09)}a.needsUpdate=true}
  function bendRear(m,amount){const a=m.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=-a.getX(i),y=a.getY(i);a.setZ(i,-(Math.sin(x*1.55+amount*2)*amount*.33+Math.sin(y*.9)*amount*.09))}a.needsUpdate=true}
+ function bendPage(m,amount,reverse=false){const a=m.geometry.attributes.position;for(let i=0;i<a.count;i++){const u=C(((reverse?-a.getX(i):a.getX(i))+1.13)/2.26);const z=Math.sin(u*Math.PI)*amount*.38;a.setZ(i,reverse?-z:z)}a.needsUpdate=true}
  function draw(t){if(dead)return;id=requestAnimationFrame(draw);if(!active||document.hidden||t-last<33)return;const dt=Math.min(100,t-last||16);last=t;const s=read(),a=1-Math.exp(-dt/115);if(first){Object.assign(smooth,{p:s.p,x:s.x,y:s.y,index:s.index,flip:s.flip});first=false}
  let movement=0;for(const k of ['p','x','y','index','flip']){let d=(s[k]||0)-smooth[k];movement+=Math.abs(d);smooth[k]+=d*a}if(!dirty&&movement<.0015)return;dirty=false;
  const p=C(smooth.p),x=smooth.x,y=smooth.y;
  if(mode==='identity'){const v=ease(C(p*1.3));cam.position.set(0,0,11);cam.lookAt(0,0,0);book.position.set(lerp(cam.aspect<1.2?0:2.8,cam.aspect<1.2?0:2.15,v),lerp(0,-.03,v),lerp(0,1.1,v));book.rotation.set(-.10+y*.1+v*.13, -.19+x*.24+smooth.flip*Math.PI+v*1.1, .075-v*.12);const b=.045+Math.sin(p*Math.PI)*.93;bend(plane,b);bendRear(back,b);book.scale.setScalar(cam.aspect<1.2?.85:lerp(1.15,1.26,v))}
- else if(mode==='education'){cam.position.set(0,0,6.35);cam.lookAt(0,0,0);book.rotation.set(-.20+y*.06,-.14+x*.1,.035);book.position.y=-.1;leaf.rotation.y=-Math.PI*ease(p);bend(plane,Math.sin(p*Math.PI)*.8);book.scale.setScalar(cam.aspect<1.5?Math.min(1,cam.aspect*.7):1.09)}
+ else if(mode==='education'){cam.position.set(0,0,5.6);cam.lookAt(0,0,0);book.rotation.set(-.20+y*.06,-.14+x*.1,.035);book.position.y=-.1;leaf.rotation.y=-Math.PI*ease(p);const curl=Math.sin(p*Math.PI);bendPage(plane,curl);bendPage(pageBack,curl,true);leaf.visible=true;book.scale.setScalar(Math.min(1.02,cam.aspect*.68));}
  else {cam.position.set(0,0,cam.aspect<1.5?11:7.65);cam.lookAt(0,0,0);const k=smooth.index;faces.forEach(({g,m,i})=>{let d=i-k;g.position.set(d*3.35,-Math.abs(d)*.10,-Math.abs(d)*1.25);g.rotation.y=-C(d,-2,2)*.46+x*.08;g.rotation.z=d*.025;g.scale.setScalar(1-Math.min(.28,Math.abs(d)*.065));g.visible=Math.abs(d)<3.4;bend(m,Math.min(.5,Math.abs(d)*.14)+Math.abs(s.index-k)*.12)});carousel.rotation.x=y*.035;carousel.position.y=.08}
  try{r.render(scene,cam);host.dataset.position=(mode==='projects'?smooth.index:p).toFixed(3);host.dataset.flip=smooth.flip.toFixed(3)}catch{stop()}
  }

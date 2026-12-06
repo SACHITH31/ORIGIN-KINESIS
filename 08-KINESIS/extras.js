@@ -8,7 +8,7 @@ export function mountOpening(){
  const film=document.createElement('div');film.className='opening-film';film.id='opening-film';film.hidden=true;film.setAttribute('role','dialog');film.setAttribute('aria-label','Opening title sequence');film.setAttribute('aria-modal','true');film.innerHTML=introHTML;document.body.append(film);
  let timer=0,previous=null;const main=$('#app');const skip=$('#skip-film',film);
  function finish(){clearTimeout(timer);film.classList.remove('playing');film.hidden=true;main.inert=false;document.body.classList.remove('film-lock');if(previous?.isConnected&&previous!==document.body)previous.focus({preventScroll:true});}
- function play(force=false){if(reduced()&&!force)return;clearTimeout(timer);previous=document.activeElement;film.hidden=false;film.classList.remove('playing');void film.offsetWidth;main.inert=true;document.body.classList.add('film-lock');film.classList.add('playing');skip.focus({preventScroll:true});timer=setTimeout(finish,4500);}
+ function play(force=false){if(reduced()&&!force)return;clearTimeout(timer);previous=document.activeElement;film.hidden=false;film.classList.remove('playing');void film.offsetWidth;main.inert=true;document.body.classList.add('film-lock');film.classList.add('playing');skip.focus({preventScroll:true});timer=setTimeout(finish,5800);}
  skip.onclick=finish;film.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();finish()}if(e.key==='Tab'){e.preventDefault();skip.focus()}});
  $('#replay-film').onclick=()=>{if(reduced()){window.scrollTo({top:0,behavior:'instant'});return}play(true)};
  if(!reduced()&&(!location.hash||location.hash==='#identity')){play()}
