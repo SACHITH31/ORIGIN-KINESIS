@@ -51,11 +51,29 @@ export function mountMotion(host,mode,read){
  function bend(m,amount){const a=m.geometry.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),y=a.getY(i);a.setZ(i,Math.sin(x*1.55+amount*2)*amount*.33+Math.sin(y*.9)*amount*.09)}a.needsUpdate=true}
  function bendRear(m,amount){const a=m.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=-a.getX(i),y=a.getY(i);a.setZ(i,-(Math.sin(x*1.55+amount*2)*amount*.33+Math.sin(y*.9)*amount*.09))}a.needsUpdate=true}
  function turnPage(p){const q=C(p),theta=Math.PI*q,curl=Math.sin(theta)*.72,cols=36,w=2.26;const points=[[.02,0]];let x=.02,z=0;for(let j=1;j<=cols;j++){const u=(j-.5)/cols,angle=C(theta+curl*(.5-u),0,Math.PI);x+=w/cols*Math.cos(angle);z+=w/cols*Math.sin(angle);points.push([x,z]);}for(const m of [plane,pageBack]){const a=m.geometry.attributes.position;for(let i=0;i<a.count;i++){const pt=points[i%(cols+1)];a.setX(i,pt[0]);a.setZ(i,pt[1])}a.needsUpdate=true;}leaf.visible=q>.002&&q<.998;leftPage.material.map=eduTextures[q>=.998?1:0];rightPage.material.map=eduTextures[q<=.002?0:1];host.dataset.spread=q<=.002?'foundations':q>=.998?'expansion':'turning';}
+ // Fit the complete book, including its raised page, into the camera frustum.
+ const fitPoints=[],fitVector=new T.Vector3(),projected=new T.Vector3();let fitDistance=0;
+ for(const xx of [-2.39,2.39])for(const yy of [-1.63,1.63])for(const zz of [-.35,.075])fitPoints.push(new T.Vector3(xx,yy,zz));
+ function fitBook(){
+   book.updateWorldMatrix(true,true);
+   const v=Math.tan(T.MathUtils.degToRad(cam.fov/2)),h=v*cam.aspect,margin=.86;
+   let need=0;
+   function include(px,py,pz){fitVector.set(px,py,pz).applyMatrix4(book.matrixWorld);need=Math.max(need,fitVector.z+Math.max(Math.abs(fitVector.x)/(h*margin),Math.abs(fitVector.y)/(v*margin)));}
+   for(const p of fitPoints)include(p.x,p.y,p.z);
+   if(leaf.visible){const a=plane.geometry.attributes.position;for(let j=0;j<=36;j++){include(a.getX(j),-1.53,a.getZ(j)+leaf.position.z);include(a.getX(j),1.53,a.getZ(j)+leaf.position.z);}}
+   const target=Math.max(5.8,need);fitDistance=fitDistance?Math.max(target,lerp(fitDistance,target,.25)):target;
+   cam.position.set(0,0,fitDistance);cam.lookAt(0,0,0);cam.updateMatrixWorld();
+   let maxX=0,maxY=0;
+   function verify(px,py,pz){projected.set(px,py,pz).applyMatrix4(book.matrixWorld).project(cam);maxX=Math.max(maxX,Math.abs(projected.x));maxY=Math.max(maxY,Math.abs(projected.y));}
+   for(const p of fitPoints)verify(p.x,p.y,p.z);
+   if(leaf.visible){const a=plane.geometry.attributes.position;for(let j=0;j<=36;j++){verify(a.getX(j),-1.53,a.getZ(j)+leaf.position.z);verify(a.getX(j),1.53,a.getZ(j)+leaf.position.z);}}
+   host.dataset.fitX=maxX.toFixed(4);host.dataset.fitY=maxY.toFixed(4);
+ }
  function draw(t){if(dead)return;id=requestAnimationFrame(draw);if(!active||document.hidden||t-last<33)return;const dt=Math.min(100,t-last||16);last=t;const s=read(),a=1-Math.exp(-dt/115);if(first){Object.assign(smooth,{p:s.p,x:s.x,y:s.y,index:s.index,flip:s.flip});first=false}
  let movement=0;for(const k of ['p','x','y','index','flip']){let d=(s[k]||0)-smooth[k];movement+=Math.abs(d);smooth[k]+=d*a}if(!dirty&&movement<.0015)return;dirty=false;
  const p=C(smooth.p),x=smooth.x,y=smooth.y;
  if(mode==='identity'){const v=ease(C(p*1.3));cam.position.set(0,0,11);cam.lookAt(0,0,0);book.position.set(lerp(cam.aspect<1.2?0:2.8,cam.aspect<1.2?0:2.15,v),lerp(0,-.03,v),lerp(0,1.1,v));book.rotation.set(-.10+y*.1+v*.13, -.19+x*.24+smooth.flip*Math.PI+v*1.1, .075-v*.12);const b=.045+Math.sin(p*Math.PI)*.93;bend(plane,b);bendRear(back,b);book.scale.setScalar(cam.aspect<1.2?.85:lerp(1.15,1.26,v))}
- else if(mode==='education'){cam.position.set(0,0,5.15);cam.lookAt(0,0,0);book.rotation.set(-.13+y*.035,-.10+x*.055,.015);book.position.y=-.07;turnPage(p);book.scale.setScalar(Math.min(1.02,cam.aspect*.68));}
+ else if(mode==='education'){book.rotation.set(-.13+y*.035,-.10+x*.055,.015);book.position.y=0;turnPage(p);book.scale.setScalar(1);fitBook();}
  else {cam.position.set(0,0,cam.aspect<1.5?11:7.65);cam.lookAt(0,0,0);const k=smooth.index;faces.forEach(({g,m,i})=>{let d=i-k;g.position.set(d*3.35,-Math.abs(d)*.10,-Math.abs(d)*1.25);g.rotation.y=-C(d,-2,2)*.46+x*.08;g.rotation.z=d*.025;g.scale.setScalar(1-Math.min(.28,Math.abs(d)*.065));g.visible=Math.abs(d)<3.4;bend(m,Math.min(.5,Math.abs(d)*.14)+Math.abs(s.index-k)*.12)});carousel.rotation.x=y*.035;carousel.position.y=.08}
  try{r.render(scene,cam);host.dataset.position=(mode==='projects'?smooth.index:p).toFixed(3);host.dataset.flip=smooth.flip.toFixed(3)}catch{stop()}
  }

@@ -56,3 +56,10 @@ Desktop and reduced-motion mobile checks were performed on the local prototype. 
 - Local automated Chrome checks passed for desktop and reduced-motion mobile, with no runtime errors. Sustained physical-device frame rates and full visual inspection remain outstanding.
 
 Project demonstrations and development-board content are illustrative. Private repository links remain omitted. The contact email is already listed on the public GitHub profile.
+
+## Motion Refinement (v0.5.0)
+
+- Dynamic 3D book camera framing, checked at 33 positions across three desktop viewports.
+- Interruptible distance-adjusted return-to-top animation with progress and reduced-motion fallback.
+- Gmail compose link with the public contact address as recipient.
+- Local automated Chrome verification passed; authenticated Gmail and physical-device performance remain unverified.

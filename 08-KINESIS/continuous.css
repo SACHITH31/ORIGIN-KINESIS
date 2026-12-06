@@ -69,3 +69,13 @@
  #shared-flow{display:none!important}.studio-cycle{height:auto!important}.studio-cycle .rev-pin{position:relative;height:auto;min-height:0}.studio-cycle .board-grid{overflow:visible;min-height:0;padding:10px}.studio-cycle .stage-notes{position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.studio-cycle .idea-note{position:relative;left:auto;top:auto;width:auto;height:auto;min-height:115px;opacity:1;transform:rotate(var(--na));padding:10px!important}.studio-cycle .idea-note p{font-size:12px!important}.studio-cycle .idea-note strong{font-size:15px!important}.idea-threads{display:none}.cycle-context{flex-wrap:wrap}.cycle-context span{max-width:100%;text-align:left}.observatory-body{grid-template-columns:1fr}.observatory-summary .github{grid-template-columns:1fr 1fr;padding:13px}.observatory-summary .github a{grid-column:1/-1}.contact-links{width:100%;max-width:none}.contact-bottom{align-items:flex-start}.book-area{min-height:245px}
 }
 @media(prefers-reduced-motion:reduce){#shared-flow{display:none!important}.studio-cycle{height:auto!important}.studio-cycle .rev-pin{position:relative;height:auto;min-height:0}.studio-cycle .board-grid{min-height:380px}.architecture-stage,.trace-step,.trace-step:before,#trace-run:before,.language-row i,.dispatch-side strong span{animation:none!important}.studio-cycle .idea-note{transition:none!important}}
+
+/* Revision 06: safe book framing and controlled return journey. */
+#book-motion{inset:8px 0 42px}
+.returning-top{scroll-behavior:auto!important}
+.return-journey{position:fixed;z-index:75;bottom:22px;left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 28px));display:flex;gap:12px;align-items:center;background:#242b2b;color:#f4efe4;padding:11px 15px;border:1px solid #ffffff40;box-shadow:0 5px 24px #121b2633;border-radius:5px;font:10px var(--mono)}
+.return-track{height:2px;background:#ffffff35;flex:1}.return-track i{display:block;height:100%;background:#efac80;transform-origin:left}
+.return-journey button{padding:6px 9px;font:11px var(--mono);border:1px solid #ffffff80}.return-journey button:hover{background:#f4efe4;color:#242b2b}
+.return-top{white-space:nowrap;transition:color .2s,transform .2s}.return-top:hover{transform:translateY(-3px);color:#efac80}
+@media(max-height:580px) and (min-width:761px){.education{height:auto}.education-pin{position:relative;height:auto;min-height:0;overflow:visible}.book-area{height:255px;flex:none}}
+@media(prefers-reduced-motion:reduce){.return-journey{display:none!important}.return-top{transition:none}}
