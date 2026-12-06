@@ -29,3 +29,7 @@ Visit http://127.0.0.1:5192/ (loopback only).
 Private project demonstrations use sample content; they do not contain the original private applications, private data or credentials. Professional details pending verification are omitted. The avatar is an illustration, not the author's likeness. Third-party components retain their included licenses. No separate open-source license is assigned to the original code.
 
 Initial public prototype, not a production release. Physical-device motion performance and comprehensive accessibility testing remain outstanding.
+
+## Director's Cut (v0.2.0)
+
+Adds a skippable 4.5-second title sequence, interactive software anatomy, a sample solar-monitoring case study and a spring-physics motion atelier. Nine content sections; sample data only.
