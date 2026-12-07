@@ -48,20 +48,54 @@ function mountCase(){
  $$('[data-case]').forEach(b=>b.onclick=()=>choose(+b.dataset.case));choose(0);
  const shell=$('#case-shell');$('.case-device').addEventListener('pointermove',e=>{if(reduced()||e.pointerType==='touch')return;const r=shell.getBoundingClientRect();shell.style.setProperty('--tx',clamp((e.clientY-r.top)/r.height-.5,-.5,.5)*-6+'deg');shell.style.setProperty('--ty',clamp((e.clientX-r.left)/r.width-.5,-.5,.5)*8+'deg')});$('.case-device').addEventListener('pointerleave',()=>{shell.style.setProperty('--tx','0deg');shell.style.setProperty('--ty','0deg')});
 }
+
 function mountSpring(){
  const stage=$('#physics-stage'),svg=$('#spring-svg'),orb=$('#spring-orb'),target=$('#spring-target'),trail=$('#spring-trail');
- let x=300,y=150,tx=300,ty=150,vx=0,vy=0,raf=0,last=0,history=[],drag=false,visible=false,n=0;
+ const controls=$('.atelier-controls'),manualControls=[...$$('[data-spring]'),$('#stiffness'),$('#damping'),$('#spring-test'),$('#spring-reset')];
+ let x=300,y=150,tx=300,ty=150,vx=0,vy=0,raf=0,last=0,history=[],drag=false,visible=false,n=0,auto=!reduced(),phase=0,scale=1,ox=0,oy=0,worldW=600,margin=56;
  const preset=[[110,15,'A balanced spring blends responsiveness with a controlled finish.'],[200,25,'A stiff, damped spring reaches its target quickly with little overshoot.'],[85,5,'A lightly damped spring overshoots and oscillates before settling.']];
- function draw(){orb.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+clamp(vx*.025,-30,30).toFixed(2)+')');target.setAttribute('cx',tx);target.setAttribute('cy',ty);trail.setAttribute('d',history.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '));$('#motion-pos').textContent=Math.round(x-300);$('#motion-vel').textContent=Math.round(Math.hypot(vx,vy))}
- function kick(){if(reduced()){x=tx;y=ty;vx=vy=0;history=[];draw();return}if(!raf&&visible){last=performance.now();raf=requestAnimationFrame(frame)}}
- function frame(t){raf=0;const dt=Math.min(.035,Math.max(.001,(t-last)/1000));last=t;const stiff=+$('#stiffness').value,damp=+$('#damping').value;const steps=Math.ceil(dt/.008);for(let i=0;i<steps;i++){const h=dt/steps;vx+=((tx-x)*stiff-damp*vx)*h;vy+=((ty-y)*stiff-damp*vy)*h;x+=vx*h;y+=vy*h}history.push([x,y]);if(history.length>38)history.shift();draw();if(visible&&(Math.hypot(tx-x,ty-y)> .35||Math.hypot(vx,vy)>.5)){raf=requestAnimationFrame(frame)}else{x=tx;y=ty;vx=vy=0;history=[];draw()}}
- function setTarget(a,b){tx=clamp(a,55,545);ty=clamp(b,55,245);kick();draw()}
- function pointer(e){const r=svg.getBoundingClientRect();setTarget((e.clientX-r.left)*600/r.width,(e.clientY-r.top)*300/r.height)}
- stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag=true;stage.setPointerCapture(e.pointerId);pointer(e)});stage.addEventListener('pointermove',e=>{if(drag)pointer(e)});for(const event of ['pointerup','pointercancel'])stage.addEventListener(event,()=>drag=false);
- function values(){ $('#stiff-val').value=$('#stiffness').value;$('#damp-val').value=$('#damping').value}
- $$('[data-spring]').forEach(b=>b.onclick=()=>{const p=preset[+b.dataset.spring];$('#stiffness').value=p[0];$('#damping').value=p[1];$('#spring-description').textContent=p[2];$$('[data-spring]').forEach(k=>k.setAttribute('aria-pressed',k===b));values();kick()});
+ const panel=document.createElement('div');panel.className='atelier-mode';panel.innerHTML='<div><span class="atelier-mode-status" id="atelier-mode-status"></span><p id="atelier-mode-desc"></p></div><button type="button" id="atelier-try" class="extra-action"></button>';
+ controls.prepend(panel);const toggle=$('#atelier-try');
+ const anchor=document.createElement('div');anchor.className='spring-cube-anchor';anchor.setAttribute('aria-hidden','true');anchor.innerHTML='<div class="spring-cube"><span class="cube-face cube-front">+</span><span class="cube-face cube-back">+</span><span class="cube-face cube-right"></span><span class="cube-face cube-left"></span><span class="cube-face cube-top"></span><span class="cube-face cube-bottom"></span></div>';
+ stage.append(anchor);const cube=anchor.firstElementChild;
+ const line=document.createElementNS('http://www.w3.org/2000/svg','line');line.setAttribute('stroke','#c9ee95');line.setAttribute('stroke-opacity','.3');line.setAttribute('stroke-width','1.5');line.setAttribute('stroke-dasharray','3 5');svg.insertBefore(line,orb);
+ function measure(){const r=svg.getBoundingClientRect(),s=stage.getBoundingClientRect();if(!r.width||!r.height)return;const old=worldW;scale=r.height/300;worldW=r.width/scale;svg.setAttribute('viewBox','0 0 '+worldW+' 300');ox=r.left-s.left-stage.clientLeft;oy=r.top-s.top-stage.clientTop;const side=Math.min(64,worldW*.19);margin=Math.max(45,side*.95);x=clamp(x/old*worldW,margin,worldW-margin);tx=clamp(tx/old*worldW,margin,worldW-margin);vx=vy=0;history=[];anchor.style.setProperty('--cube-size',(side*scale)+'px');stage.dataset.worldWidth=worldW.toFixed(2);stage.dataset.safeMargin=margin.toFixed(2);draw();kick()}
+ function draw(){
+  orb.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+clamp(vx*.025,-30,30).toFixed(2)+')');
+  target.setAttribute('cx',tx);target.setAttribute('cy',ty);line.setAttribute('x1',x);line.setAttribute('y1',y);line.setAttribute('x2',tx);line.setAttribute('y2',ty);
+  trail.setAttribute('d',history.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '));
+  $('#motion-pos').textContent=Math.round(x-worldW/2);$('#motion-vel').textContent=Math.round(Math.hypot(vx,vy));
+  anchor.style.transform='translate3d('+(ox+x*scale).toFixed(1)+'px,'+(oy+y*scale).toFixed(1)+'px,0) translate(-50%,-50%)';
+  const pitch=auto?(-18+Math.sin(phase*.8)*23):(-18+clamp(vy*.08,-35,35)),yaw=auto?(phase*40): (28+clamp(vx*.13,-45,45));
+  cube.style.transform='rotateX('+pitch.toFixed(1)+'deg) rotateY('+yaw.toFixed(1)+'deg) rotateZ('+clamp(vx*.018,-15,15).toFixed(1)+'deg)';
+  stage.dataset.targetX=tx.toFixed(2);stage.dataset.targetY=ty.toFixed(2);stage.dataset.springX=x.toFixed(2);stage.dataset.springY=y.toFixed(2);
+ }
+ function halt(){cancelAnimationFrame(raf);raf=0}
+ function kick(){if(reduced()){x=tx;y=ty;vx=vy=0;history=[];draw();return}if(!raf&&visible&&!document.hidden){last=performance.now();raf=requestAnimationFrame(frame)}}
+ function frame(t){
+  raf=0;if(!visible||document.hidden)return;
+  const elapsed=Math.max(.001,(t-last)/1000),dt=Math.min(.12,elapsed);last=t;
+  if(auto){phase+=Math.min(.5,elapsed)*.77;tx=worldW/2+Math.max(0,worldW/2-margin-4)*Math.sin(phase);ty=150+(150-margin-4)*Math.sin(phase*2+.6)}
+  const stiff=+$('#stiffness').value,damp=+$('#damping').value;const steps=Math.ceil(dt/.008);
+  for(let i=0;i<steps;i++){const h=dt/steps;vx+=((tx-x)*stiff-damp*vx)*h;vy+=((ty-y)*stiff-damp*vy)*h;x+=vx*h;y+=vy*h;if(x<margin||x>worldW-margin){x=clamp(x,margin,worldW-margin);vx=0}if(y<margin||y>300-margin){y=clamp(y,margin,300-margin);vy=0}}
+  history.push([x,y]);if(history.length>55)history.shift();draw();
+  if(auto||Math.hypot(tx-x,ty-y)>.35||Math.hypot(vx,vy)>.5){raf=requestAnimationFrame(frame)}else{x=tx;y=ty;vx=vy=0;draw()}
+ }
+ function setTarget(a,b){tx=clamp(a,margin,worldW-margin);ty=clamp(b,margin,300-margin);kick();draw()}
+ function pointer(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());setTarget(p.x,p.y)}
+ stage.addEventListener('pointerdown',e=>{if(auto||e.button!==0)return;drag=true;stage.setPointerCapture(e.pointerId);pointer(e)});
+ stage.addEventListener('pointermove',e=>{if(drag&&!auto)pointer(e)});for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,()=>drag=false);
+ function values(){$('#stiff-val').value=$('#stiffness').value;$('#damp-val').value=$('#damping').value}
+ function choosePreset(i){const p=preset[i];$('#stiffness').value=p[0];$('#damping').value=p[1];$('#spring-description').textContent=p[2];$$('[data-spring]').forEach((k,j)=>k.setAttribute('aria-pressed',String(j===i)));values();kick()}
+ function mode(next){auto=next&&!reduced();drag=false;stage.dataset.mode=auto?'auto':'manual';stage.classList.toggle('is-manual',!auto);manualControls.forEach(el=>el.disabled=auto);$('.physics-caption span',stage).textContent=auto?'AUTO':'MANUAL';toggle.textContent=auto?'Wanna try? Take control':'Resume automatic demo';toggle.setAttribute('aria-pressed',String(!auto));toggle.disabled=reduced();$('#atelier-mode-status').textContent=auto?'LIVE / AUTOMATIC DEMO':reduced()?'REDUCED MOTION / MANUAL':'LIVE / YOUR CONTROL';$('#atelier-mode-desc').textContent=auto?'Watch a spring follow a moving target in real time. Take control to experiment.':'Tune the spring, move its target and observe the response.';if(!auto){tx=x;ty=y;vx=vy=0;history=[];halt();draw()}else{phase=0;history=[];kick()}}
+ toggle.onclick=()=>mode(!auto);
+ $$('[data-spring]').forEach(b=>b.onclick=()=>choosePreset(+b.dataset.spring));
  for(const s of ['#stiffness','#damping'])$(s).oninput=()=>{$$('[data-spring]').forEach(b=>b.setAttribute('aria-pressed','false'));$('#spring-description').textContent='Custom response: higher stiffness accelerates the spring; damping removes oscillation.';values();kick()};
- $('#spring-test').onclick=()=>{const points=[[475,90],[125,210],[480,220],[300,150]],p=points[n++%points.length];setTarget(...p)};
- $('#spring-reset').onclick=()=>{cancelAnimationFrame(raf);raf=0;x=tx=300;y=ty=150;vx=vy=0;history=[];draw()};
- const io=new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(!visible){cancelAnimationFrame(raf);raf=0}else kick()});io.observe(stage);values();draw();
+ $('#spring-test').onclick=()=>{const points=[[.9,.25],[.1,.75],[.9,.8],[.5,.5]],p=points[n++%points.length];setTarget(p[0]*worldW,p[1]*300)};
+ $('#spring-reset').onclick=()=>{halt();x=tx=worldW/2;y=ty=150;vx=vy=0;history=[];draw()};
+ const io=new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(!visible)halt();else kick()},{threshold:.12});io.observe(stage);
+ const ro=new ResizeObserver(measure);ro.observe(svg);document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();else kick()});
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>mode(false));
+ stage.classList.add('cube-ready');values();mode(auto);measure();
 }
+

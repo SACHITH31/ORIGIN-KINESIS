@@ -79,3 +79,25 @@
 .return-top{white-space:nowrap;transition:color .2s,transform .2s}.return-top:hover{transform:translateY(-3px);color:#efac80}
 @media(max-height:580px) and (min-width:761px){.education{height:auto}.education-pin{position:relative;height:auto;min-height:0;overflow:visible}.book-area{height:255px;flex:none}}
 @media(prefers-reduced-motion:reduce){.return-journey{display:none!important}.return-top{transition:none}}
+
+/* Revision 07 / live physics and dimensional identity */
+.hero-fallback{border:1px solid #2d3d6b;background:#e9e4d8;padding:8px;object-fit:contain}
+.atelier-mode{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #c9ee9565;background:#1e332d}
+.atelier-mode-status{font:10px var(--mono);color:#c9ee95;letter-spacing:.08em}
+.atelier-mode-status:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#c9ee95;margin-right:8px}
+.atelier-mode p{font-size:13px;margin-top:6px;line-height:1.5}
+.atelier-mode .extra-action{align-self:flex-start;font-weight:700}
+.atelier-controls button:disabled,.atelier-controls input:disabled{opacity:.46;cursor:default}
+.physics-stage{position:relative;isolation:isolate;touch-action:pan-y}
+.physics-stage.is-manual{touch-action:none;cursor:crosshair}
+.spring-cube-anchor{position:absolute;top:0;left:0;width:var(--cube-size,64px);height:var(--cube-size,64px);perspective:650px;pointer-events:none;z-index:2;filter:drop-shadow(4px 10px 8px #10211b50)}
+.spring-cube{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.cube-face{position:absolute;inset:0;display:grid;place-items:center;border:1px solid #2d473b55;background:#c7d6a7;backface-visibility:hidden;color:#304b3d;font:400 1.5rem var(--mono)}
+.cube-front{background:#e9efcf;transform:translateZ(calc(var(--cube-size)/2))}
+.cube-back{background:#b3c59c;transform:rotateY(180deg) translateZ(calc(var(--cube-size)/2))}
+.cube-right{background:#a3bd94;transform:rotateY(90deg) translateZ(calc(var(--cube-size)/2))}
+.cube-left{background:#d0dfb4;transform:rotateY(-90deg) translateZ(calc(var(--cube-size)/2))}
+.cube-top{background:#eff3df;transform:rotateX(90deg) translateZ(calc(var(--cube-size)/2))}
+.cube-bottom{background:#92ad89;transform:rotateX(-90deg) translateZ(calc(var(--cube-size)/2))}
+.physics-stage.cube-ready #spring-orb{opacity:0}
+@media(prefers-reduced-motion:reduce){.spring-cube-anchor{display:none}.physics-stage.cube-ready #spring-orb{opacity:1}}

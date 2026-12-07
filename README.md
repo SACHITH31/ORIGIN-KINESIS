@@ -63,3 +63,11 @@ Project demonstrations and development-board content are illustrative. Private r
 - Interruptible distance-adjusted return-to-top animation with progress and reduced-motion fallback.
 - Gmail compose link with the public contact address as recipient.
 - Local automated Chrome verification passed; authenticated Gmail and physical-device performance remain unverified.
+
+## Interactive Character and Cinematic Finale (revision 12)
+
+- Original illustrated developer with pointer-responsive head and eyes.
+- Revised spring playground with continuous movement and manual controls.
+- Independent viewport-triggered headline entrances and refined animated contact cards.
+- The temporary personal photograph is excluded from the public repository.
+- Local Chrome smoke and layout checks previously performed; sustained performance testing remains outstanding.
