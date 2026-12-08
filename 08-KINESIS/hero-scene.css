@@ -34,3 +34,12 @@
 .hero-motion[data-reference-character=ready] .identity-art{transform:none!important}.premium-card{transform:rotate(var(--angle,0deg));will-change:auto}.premium-card> b,.premium-card>svg,.premium-card>small{transform:translateY(calc(var(--breath)*1.5px));pointer-events:none}.premium-card:hover,.premium-card:focus-visible{transform:rotate(var(--angle,0deg));}.premium-orbits{filter:drop-shadow(0 0 5px #edac6088)}.orbit-trace{stroke-width:3.2;stroke-dasharray:36 64}.premium-scene[data-state=hover] .orbit-trace{animation-duration:7s}.premium-scene[data-paused=true] .orbit-trace{animation-play-state:paused!important}
 
 .character-walk[hidden]{display:none!important}.character-walk:disabled{opacity:.6;cursor:default}.character-mode:has(.character-walk:not([hidden])) .character-mode-status{position:absolute;right:0;top:calc(100% + 4px);white-space:nowrap}.premium-scene[data-state=stretch] .premium-person{filter:drop-shadow(0 7px 8px #323b3220)}
+
+/* Revision 17 / manual articulated walk */
+.illustrated-walk-stage{position:absolute;inset:0;width:100%;height:100%;z-index:3;opacity:0;pointer-events:none;overflow:visible}.illustrated-walk[hidden]{display:none!important}.illustrated-walk:disabled{opacity:.5;cursor:default}.premium-scene[data-model=true] .illustrated-walk-stage{display:none}.hero .character-mode{gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:44%;bottom:106px}.hero .character-mode-status{display:none}.character-mode:has(.character-walk:not([hidden])) .character-mode-status{display:none}@media(max-width:760px){.hero .character-mode{max-width:none;bottom:auto}.illustrated-walk{display:inline-block}}@media(prefers-reduced-motion:reduce){.illustrated-walk-stage{display:none}}
+
+/* Full-body guided tour ? keep the card actionable and the controls clear. */
+.premium-card.guide-highlight{border-color:#b47d3f;background:#fff9e8;box-shadow:0 0 0 3px #c9954b55,0 8px 22px #a37b4338;color:#254d3b}.premium-scene[data-guide-highlight=true] .premium-card.data{color:#294e38}.premium-scene[data-walking=true] .premium-state{max-width:40%;white-space:normal;line-height:1.4;bottom:0}.illustrated-walk-stage{object-fit:contain}.premium-scene[data-walking=true] .premium-person{pointer-events:none}
+@media(max-width:760px){.premium-scene[data-walking=true] .premium-state{max-width:100%;bottom:0}.premium-card.guide-highlight{box-shadow:0 0 0 2px #c9954b88}}
+
+.premium-card.data.guide-highlight{transform:translateY(-16px) rotate(var(--angle,0deg));transition:transform .25s,box-shadow .25s,background .25s}

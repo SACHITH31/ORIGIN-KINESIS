@@ -8,3 +8,6 @@
 @media(max-width:1000px){.header{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.header .work-shortcut{display:none}.header .brand{min-width:0}.header .brand small{display:none}.quick-review{justify-self:end}.header #menu{justify-self:end}}
 @media(max-width:760px){.header{grid-template-columns:minmax(0,1fr) auto auto;gap:7px}.header .quick-review{font-size:0;gap:0;padding:7px 9px}.header .quick-review::before{content:"Review ?";font-size:10px}.header #menu{gap:5px;padding:7px 9px}.header .brand{font-size:21px;overflow:visible}.header .brand>span{font-size:19px}}
 @media(max-width:360px){.header{padding-inline:12px;gap:5px}.header .brand{font-size:19px}.header #menu{padding:7px 7px}}
+
+/* Local study persistence */
+.demo-storage{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid #899b8c66;font:11px/1.5 var(--mono,monospace);color:inherit}.demo-storage-status{opacity:.85}.demo-clear{border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit;padding:7px 10px;cursor:pointer;font:inherit}.demo-clear:hover{background:#8882}.demo-clear:focus-visible{outline:2px solid #cb6b47;outline-offset:3px}
